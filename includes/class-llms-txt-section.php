@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace PRC\Platform\Datasets;
 
-use PRC\Platform\Markdown_For_Agents\LLMs_Txt;
+use PRC\Platform\Llms_Txt\LLMs_Txt;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -21,15 +21,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Llms_Txt_Section {
 
 	/**
+	 * Register the Datasets llms.txt section.
+	 *
 	 * @param Loader $loader Loader instance.
 	 */
 	public function __construct( Loader $loader ) {
 		unset( $loader );
-		add_post_type_support( Content_Type::$post_object_name, 'prc-markdown-for-agents-llms-txt' );
-		add_filter( 'prc_markdown_for_agents_llms_txt_sections', array( $this, 'register_section' ) );
+		add_post_type_support( Content_Type::$post_object_name, 'content-for-agents-llms-txt' );
+		add_filter( 'content_for_agents_llms_txt_sections', array( $this, 'register_section' ) );
 	}
 
 	/**
+	 * Add the Datasets section to the llms.txt sections.
+	 *
 	 * @param array<int, array<string, mixed>> $sections Existing sections.
 	 * @return array<int, array<string, mixed>>
 	 */
@@ -50,6 +54,8 @@ class Llms_Txt_Section {
 	}
 
 	/**
+	 * Get the published dataset links.
+	 *
 	 * @return array<int, array<string, string>>
 	 */
 	private function get_dataset_links(): array {

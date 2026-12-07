@@ -231,8 +231,13 @@ class Plugin {
 		);
 
 		// Defer until plugins_loaded: prc-datasets loads alphabetically before
-		// prc-markdown-for-agents, so LLMs_Txt is not defined at bootstrap time.
+		// the plugins that define LLMs_Txt, so it is not defined at bootstrap time.
 		$this->loader->add_action( 'plugins_loaded', $this, 'maybe_register_llms_txt_section' );
+
+		if ( defined( 'CONTENT_FOR_AGENTS_FILE' ) ) {
+			require_once plugin_dir_path( __DIR__ ) . 'includes/class-content-for-agents-integration.php';
+			new Content_For_Agents_Integration( $this->get_loader() );
+		}
 
 		wp_register_block_metadata_collection(
 			plugin_dir_path( __DIR__ ) . 'build',
@@ -245,16 +250,16 @@ class Plugin {
 	}
 
 	/**
-	 * Register the Datasets section in /llms.txt when markdown-for-agents is active.
+	 * Register the Datasets section in /llms.txt when Content for Agents is active.
 	 *
 	 * Must run on plugins_loaded (not at bootstrap) because active plugins load
-	 * alphabetically and prc-datasets can execute before prc-markdown-for-agents
+	 * alphabetically and prc-datasets can execute before the plugin that
 	 * defines LLMs_Txt.
 	 *
 	 * @hook plugins_loaded
 	 */
 	public function maybe_register_llms_txt_section(): void {
-		if ( ! class_exists( 'PRC\Platform\Markdown_For_Agents\LLMs_Txt' ) ) {
+		if ( ! class_exists( 'PRC\Platform\Llms_Txt\LLMs_Txt' ) ) {
 			return;
 		}
 
