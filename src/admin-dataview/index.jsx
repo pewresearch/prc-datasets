@@ -9,7 +9,6 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal Dependencies
  */
-import getDatasetFields, { getDefaultVisibleFields } from './fields';
 import DatasetStatsModal from './dataset-stats-modal';
 import './style.scss';
 
@@ -22,13 +21,14 @@ function isDatasetList() {
 	return 'dataset' === window?.prcWpAdminDataview?.postType;
 }
 
-function emitPageExtra(type, payload) {
-	window.dispatchEvent(
-		new CustomEvent(PAGE_EXTRA_EVENT, {
-			detail: { type, payload },
-		})
-	);
-}
+const DEFAULT_VISIBLE_FIELDS = [
+	'zipStatus',
+	'downloadUnavailable',
+	'totalDownloads',
+	'stats',
+	'status',
+	'date',
+];
 
 function DatasetPageExtras() {
 	const [dataset, setDataset] = useState(null);
@@ -60,22 +60,10 @@ function DatasetFills() {
 	);
 }
 
-addFilter('prcWpAdminDataview.fields', 'prc-datasets/fields', (fields) => {
-	if (!isDatasetList()) {
-		return fields;
-	}
-	return [
-		...fields,
-		...getDatasetFields({
-			onOpenStats: (item) => emitPageExtra('dataset-stats', item),
-		}),
-	];
-});
-
 addFilter(
 	'prcWpAdminDataview.defaultVisibleFields',
 	'prc-datasets/default-fields',
-	(fields) => (isDatasetList() ? getDefaultVisibleFields() : fields)
+	(fields) => (isDatasetList() ? DEFAULT_VISIBLE_FIELDS : fields)
 );
 
 addFilter(

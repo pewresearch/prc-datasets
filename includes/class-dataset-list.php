@@ -1,10 +1,11 @@
 <?php
-declare(strict_types=1);
 /**
  * Datasets DataViews admin list screen.
  *
  * @package PRC\Platform\Datasets
  */
+
+declare(strict_types=1);
 
 namespace PRC\Platform\Datasets;
 
@@ -30,14 +31,22 @@ class Dataset_List {
 	public const SCRIPT_HANDLE = 'prc-datasets-admin-dataview';
 
 	/**
+	 * Script module with the JS parts of the list fields.
+	 */
+	public const FIELD_MODULE = '@prc/datasets/admin-dataview-fields';
+
+	private const FIELD_MODULE_PATH = '/build/admin-dataview-fields/index.js';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Loader $loader The loader.
 	 */
 	public function __construct( $loader ) {
 		$loader->add_action( 'prc_wp_admin_dataview_register_lists', $this, 'register_list' );
+		$loader->add_action( 'prc_wp_admin_dataview_register_fields', $this, 'register_fields' );
+		$loader->add_action( 'init', $this, 'register_field_module' );
 		$loader->add_action( 'admin_enqueue_scripts', $this, 'enqueue_provider_assets', 20 );
-		$loader->add_filter( 'prc_wp_admin_dataview_localize', $this, 'localize_provider', 10, 2 );
 		$loader->add_filter( 'prc_wp_admin_dataview_shape_row', $this, 'shape_row', 10, 3 );
 		$loader->add_filter( 'prc_wp_admin_dataview_query_args', $this, 'query_args', 10, 3 );
 	}
@@ -73,23 +82,75 @@ class Dataset_List {
 	}
 
 	/**
-	 * Add dataset filter options to the shell boot data.
+	 * Declare the Datasets list fields. Their JS parts live in the field module.
 	 *
-	 * @param array  $localize Localized shell data.
-	 * @param string $post_type Current post type.
-	 * @return array
+	 * @hook prc_wp_admin_dataview_register_fields
+	 *
+	 * @param object $fields Entity Fields bridge.
 	 */
-	public function localize_provider( $localize, $post_type ) {
-		if ( Content_Type::$post_object_name !== $post_type ) {
-			return $localize;
+	public function register_fields( $fields ): void {
+		$fields->register(
+			'prc-datasets',
+			Content_Type::$post_object_name,
+			array(
+				array(
+					'id'            => 'zipStatus',
+					'label'         => __( 'ZIP file', 'prc-datasets' ),
+					'elements'      => self::get_zip_status_options(),
+					'filterBy'      => array(
+						'operators' => array( 'is' ),
+						'isPrimary' => true,
+					),
+					'enableSorting' => false,
+				),
+				array(
+					'id'            => 'downloadUnavailable',
+					'label'         => __( 'Download', 'prc-datasets' ),
+					'elements'      => self::get_download_unavailable_status_options(),
+					'filterBy'      => array(
+						'operators' => array( 'is' ),
+						'isPrimary' => true,
+					),
+					'enableSorting' => false,
+				),
+				array(
+					'id'            => 'totalDownloads',
+					'label'         => __( 'Downloads', 'prc-datasets' ),
+					'enableSorting' => false,
+				),
+				array(
+					'id'            => 'stats',
+					'label'         => __( 'Stats', 'prc-datasets' ),
+					'enableSorting' => false,
+					'enableHiding'  => true,
+				),
+				array(
+					'id'            => 'isAtp',
+					'label'         => __( 'ATP', 'prc-datasets' ),
+					'enableSorting' => false,
+				),
+			),
+			self::FIELD_MODULE
+		);
+	}
+
+	/**
+	 * Register the script module with the JS parts of the list fields.
+	 *
+	 * @hook init
+	 */
+	public function register_field_module(): void {
+		$path = PRC_DATASETS_DIR . self::FIELD_MODULE_PATH;
+		if ( ! file_exists( $path ) ) {
+			return;
 		}
 
-		$localize['dataset'] = array(
-			'zipStatuses'                 => self::get_zip_status_options(),
-			'downloadUnavailableStatuses' => self::get_download_unavailable_status_options(),
+		wp_register_script_module(
+			self::FIELD_MODULE,
+			plugins_url( self::FIELD_MODULE_PATH, PRC_DATASETS_FILE ),
+			array(),
+			(string) filemtime( $path )
 		);
-
-		return $localize;
 	}
 
 	/**

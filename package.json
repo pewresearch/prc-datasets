@@ -8,7 +8,7 @@
 		"build": "npm run build:blocks && npm run build:inspector-panel && npm run build:admin-dataview",
 		"build:blocks": "wp-scripts build --experimental-modules --webpack-copy-php && wp-scripts build-blocks-manifest",
 		"build:inspector-panel": "wp-scripts build --source-path=includes/inspector-sidebar-panel/src --output-path=includes/inspector-sidebar-panel/build",
-		"build:admin-dataview": "wp-scripts build --config webpack.admin-dataview.config.js",
+		"build:admin-dataview": "wp-scripts build --config webpack.admin-dataview.config.js && wp-scripts build --config webpack.fields.config.js",
 		"start:blocks": "wp-scripts build-blocks-manifest; wp-scripts start --experimental-modules --webpack-copy-php",
 		"start:inspector-panel": "wp-scripts start --source-path=includes/inspector-sidebar-panel/src --output-path=includes/inspector-sidebar-panel/build",
 		"start:admin-dataview": "wp-scripts start --config webpack.admin-dataview.config.js"
