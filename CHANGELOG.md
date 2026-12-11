@@ -1,5 +1,13 @@
 # @prc/datasets
 
+## 1.6.2
+
+### Patch Changes
+
+- 035be63: The Forms, Quizzes, and Datasets DataViews lists now declare their fields once in PHP through the shell's Entity Fields bridge. Labels, filter options, and sort settings come from PHP. Renders and value getters come from each plugin's field module. The duplicated filter options in the list boot data are gone.
+- Updated dependencies [c4ed0fa]
+    - @prc/components@1.3.5
+
 ## 1.5.2
 
 ### Patch Changes
