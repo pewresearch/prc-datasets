@@ -38,10 +38,10 @@ built modules 17.4 KiB (javascript) 2.32 KiB (css/mini-extract) [1m[33m[built]
     css ../../node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[3].use[1]!../../node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[3].use[2]!../../node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[3].use[3]![1m./src/dataset-atp-legal-acceptance-block/style.scss[39m[22m 318 bytes [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
     css ../../node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[3].use[1]!../../node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[3].use[2]!../../node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[3].use[3]![1m./src/download-block/style.scss[39m[22m 1.06 KiB [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
     css ../../node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[3].use[1]!../../node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[3].use[2]!../../node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[3].use[3]![1m./src/download-button-block/style.scss[39m[22m 966 bytes [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
-webpack 5.106.2 compiled [1m[32msuccessfully[39m[22m in 7143 ms
+webpack 5.106.2 compiled [1m[32msuccessfully[39m[22m in 7322 ms
 
-assets by path [1m[32mdataset-atp-legal-acceptance-block/[39m[22m 8.36 KiB
-  asset [1m[32mdataset-atp-legal-acceptance-block/view.js[39m[22m 8.23 KiB [1m[32m[emitted][39m[22m [javascript module] [1m[32m[minimized][39m[22m (name: dataset-atp-legal-acceptance-block/view)
+assets by path [1m[32mdataset-atp-legal-acceptance-block/[39m[22m 8.39 KiB
+  asset [1m[32mdataset-atp-legal-acceptance-block/view.js[39m[22m 8.26 KiB [1m[32m[emitted][39m[22m [javascript module] [1m[32m[minimized][39m[22m (name: dataset-atp-legal-acceptance-block/view)
   asset [1m[32mdataset-atp-legal-acceptance-block/view.asset.php[39m[22m 130 bytes [1m[32m[emitted][39m[22m (name: dataset-atp-legal-acceptance-block/view)
 assets by path [1m[32mdownload-button-block/[39m[22m 1.79 KiB
   asset [1m[32mdownload-button-block/view.js[39m[22m 1.66 KiB [1m[32m[emitted][39m[22m [javascript module] [1m[32m[minimized][39m[22m (name: download-button-block/view)
@@ -49,14 +49,14 @@ assets by path [1m[32mdownload-button-block/[39m[22m 1.79 KiB
 assets by path [1m[32mdownload-block/[39m[22m 1.65 KiB
   asset [1m[32mdownload-block/view.js[39m[22m 1.52 KiB [1m[32m[emitted][39m[22m [javascript module] [1m[32m[minimized][39m[22m (name: download-block/view)
   asset [1m[32mdownload-block/view.asset.php[39m[22m 130 bytes [1m[32m[emitted][39m[22m (name: download-block/view)
-Entrypoint [1mdataset-atp-legal-acceptance-block/view[39m[22m 8.36 KiB = [1m[32mdataset-atp-legal-acceptance-block/view.js[39m[22m 8.23 KiB [1m[32mdataset-atp-legal-acceptance-block/view.asset.php[39m[22m 130 bytes
+Entrypoint [1mdataset-atp-legal-acceptance-block/view[39m[22m 8.39 KiB = [1m[32mdataset-atp-legal-acceptance-block/view.js[39m[22m 8.26 KiB [1m[32mdataset-atp-legal-acceptance-block/view.asset.php[39m[22m 130 bytes
 Entrypoint [1mdownload-block/view[39m[22m 1.65 KiB = [1m[32mdownload-block/view.js[39m[22m 1.52 KiB [1m[32mdownload-block/view.asset.php[39m[22m 130 bytes
 Entrypoint [1mdownload-button-block/view[39m[22m 1.79 KiB = [1m[32mdownload-button-block/view.js[39m[22m 1.66 KiB [1m[32mdownload-button-block/view.asset.php[39m[22m 130 bytes
 orphan modules 42 bytes [1m[33m[orphan][39m[22m 1 module
-[1m./src/dataset-atp-legal-acceptance-block/view.js + 1 modules[39m[22m 8.9 KiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
+[1m./src/dataset-atp-legal-acceptance-block/view.js + 1 modules[39m[22m 8.98 KiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
 [1m./src/download-button-block/view.js[39m[22m 100 bytes [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
 [1m./src/download-block/view.js + 1 modules[39m[22m 3.41 KiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
-webpack 5.106.2 compiled [1m[32msuccessfully[39m[22m in 3819 ms
+webpack 5.106.2 compiled [1m[32msuccessfully[39m[22m in 3598 ms
 Block metadata PHP file generated at: build/blocks-manifest.php
 
 > @prc/datasets@1.6.2 build:inspector-panel
@@ -76,7 +76,7 @@ runtime modules 663 bytes 3 modules
 built modules 19.2 KiB (javascript) 75 bytes (css/mini-extract) [1m[33m[built][39m[22m
   [1m./includes/inspector-sidebar-panel/src/index.js + 18 modules[39m[22m 19.2 KiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
   css ../../node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[3].use[1]!../../node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[3].use[2]!../../node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[3].use[3]![1m./includes/inspector-sidebar-panel/src/stats-panel.scss[39m[22m 75 bytes [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
-webpack 5.106.2 compiled [1m[32msuccessfully[39m[22m in 6359 ms
+webpack 5.106.2 compiled [1m[32msuccessfully[39m[22m in 7652 ms
 
 > @prc/datasets@1.6.2 build:admin-dataview
 > wp-scripts build --config webpack.admin-dataview.config.js && wp-scripts build --config webpack.fields.config.js
@@ -125,7 +125,7 @@ Entrypoints:
 You can limit the size of your bundles by using import() or require.ensure to lazy load some parts of your application.
 For more info visit https://webpack.js.org/guides/code-splitting/[39m[22m
 
-webpack 5.106.2 compiled with [1m[33m2 warnings[39m[22m in 43053 ms
+webpack 5.106.2 compiled with [1m[33m2 warnings[39m[22m in 42329 ms
 Browserslist: browsers data (caniuse-lite) is 8 months old. Please run:
   npx update-browserslist-db@latest
   Why you should do it regularly: https://github.com/browserslist/update-db#readme
@@ -133,4 +133,4 @@ asset [1m[32mindex.js[39m[22m 1.17 KiB [1m[32m[emitted][39m[22m [javascr
 orphan modules 210 KiB [1m[33m[orphan][39m[22m 319 modules
 runtime modules 396 bytes 2 modules
 [1m./src/admin-dataview/fields.jsx + 5 modules[39m[22m 2.27 KiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
-webpack 5.106.2 compiled [1m[32msuccessfully[39m[22m in 4347 ms
+webpack 5.106.2 compiled [1m[32msuccessfully[39m[22m in 3141 ms

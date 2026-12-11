@@ -7,6 +7,10 @@
 
 namespace PRC\Platform\Datasets;
 
+use PRC\Platform\User_Accounts\Downloads\Download_Source;
+use PRC\Platform\User_Accounts\Downloads\Downloads;
+use PRC\Platform\User_Accounts\Profiles\ATP_Source;
+use PRC\Platform\User_Accounts\Profiles\ATP_Terms;
 use WP_REST_Request;
 use WP_Error;
 
@@ -445,6 +449,7 @@ class Rest_API {
 		$this->increment_download_total( $id );
 		$this->log_monthly_download_count( $id );
 		$this->log_dataset_to_user( $uid, $id, $token );
+		$this->record_download_log( $uid, $id, false, (int) $attachment_id );
 		return rest_ensure_response(
 			array(
 				'file_url' => $file_url,
@@ -473,7 +478,14 @@ class Rest_API {
 	/**
 	 * Restfully accept the ATP.
 	 *
-	 * @param WP_REST_Request $request The request.
+	 * The RTDB `atpLegal` write runs first. After it succeeds, the acceptance
+	 * is also copied to the reader's Firestore profile when
+	 * `user-accounts/atp-write` is on. While `user-accounts/atp-read` is off,
+	 * the RTDB write decides the response and the copy never changes it.
+	 * While it is on, the gate reads only the copy, so a failed copy is the
+	 * response: otherwise the reader would accept and still be refused.
+	 *
+	 * @param WP_REST_Request $request The request. Optional `dataset_id`: the ATP dataset the reader accepted on.
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function restfully_accept_atp( WP_REST_Request $request ) {
@@ -484,8 +496,54 @@ class Rest_API {
 		if ( ! class_exists( 'PRC\Platform\User_Accounts\User_Data' ) ) {
 			return new WP_Error( 'no_user_accounts', 'User Accounts class not found.', array( 'status' => 400 ) );
 		}
-		$user = new \PRC\Platform\User_Accounts\User_Data( $auth['uid'], $auth['token'] );
-		return rest_ensure_response( $user->accept_atp() );
+		$user     = new \PRC\Platform\User_Accounts\User_Data( $auth['uid'], $auth['token'] );
+		$accepted = $user->accept_atp();
+		if ( ! is_wp_error( $accepted ) ) {
+			$recorded = $this->record_atp_acceptance( $auth['uid'], $auth['token'], $request );
+			if ( is_wp_error( $recorded ) ) {
+				return $recorded;
+			}
+		}
+		return rest_ensure_response( $accepted );
+	}
+
+	/**
+	 * Copy an accepted ATP agreement to the reader's Firestore profile, when it is on.
+	 *
+	 * A no-op while the User Accounts plugin or the `user-accounts/atp-write`
+	 * flag is off. ATP_Terms logs every failure and never throws.
+	 *
+	 * @param string          $uid     Firebase uid from the request headers.
+	 * @param string          $token   Firebase ID token from the request headers.
+	 * @param WP_REST_Request $request The accept-atp request.
+	 * @return true|WP_Error The failure only while `user-accounts/atp-read` is on.
+	 */
+	private function record_atp_acceptance( string $uid, #[\SensitiveParameter] string $token, WP_REST_Request $request ) {
+		if ( ! class_exists( ATP_Terms::class ) || ! ATP_Terms::is_write_enabled() ) {
+			return true;
+		}
+
+		$recorded = ATP_Terms::record_acceptance( $uid, $token, ATP_Source::Dataset, $this->accepted_atp_dataset_id( $request ) );
+		return is_wp_error( $recorded ) && ATP_Terms::is_read_enabled() ? $recorded : true;
+	}
+
+	/**
+	 * The ATP dataset named by the optional `dataset_id` param, or 0.
+	 *
+	 * The param only labels the Firestore record. It never gates the
+	 * acceptance, so a missing, unreadable, or non-ATP dataset gives 0.
+	 *
+	 * @param WP_REST_Request $request The accept-atp request.
+	 * @return int Dataset post ID, or 0.
+	 */
+	private function accepted_atp_dataset_id( WP_REST_Request $request ): int {
+		$param      = $request->get_param( 'dataset_id' );
+		$dataset_id = is_numeric( $param ) ? absint( $param ) : 0;
+		if ( $dataset_id < 1 || get_post_type( $dataset_id ) !== Content_Type::$post_object_name ) {
+			return 0;
+		}
+		$readable = is_post_publicly_viewable( $dataset_id ) || current_user_can( 'edit_post', $dataset_id );
+		return $readable && get_post_meta( $dataset_id, Content_Type::$atp_legal_key, true ) ? $dataset_id : 0;
 	}
 
 	/**
@@ -534,6 +592,9 @@ class Rest_API {
 		$return['total']   = $this->increment_download_total( $id );
 		$return['monthly'] = $this->log_monthly_download_count( $id );
 		$return['uid']     = $this->log_dataset_to_user( $authorized['uid'], $id, $authorized['token'] );
+
+		$resolved = self::resolve_download_file_url( $id );
+		$this->record_download_log( $authorized['uid'], $id, true, is_wp_error( $resolved ) ? 0 : (int) $resolved['attachment_id'] );
 
 		return $return;
 	}
@@ -861,6 +922,32 @@ class Rest_API {
 	}
 
 	/**
+	 * Add a granted dataset download to the per-user Firestore log, when it is on.
+	 *
+	 * A no-op while the User Accounts plugin or the `user-accounts/download-log`
+	 * flag is off. The log never changes the download result.
+	 *
+	 * @param string $uid           Verified Firebase uid.
+	 * @param int    $dataset_id    Dataset post ID.
+	 * @param bool   $log_route     True for log-download, false for get-download.
+	 * @param int    $attachment_id Attachment ID, 0 for a legacy external URL.
+	 * @return void
+	 */
+	private function record_download_log( string $uid, int $dataset_id, bool $log_route, int $attachment_id ): void {
+		if ( ! class_exists( Downloads::class ) ) {
+			return;
+		}
+
+		Downloads::record_dataset(
+			$uid,
+			$log_route ? Download_Source::Dataset_Log : Download_Source::Dataset_Download,
+			$dataset_id,
+			$attachment_id,
+			(bool) get_post_meta( $dataset_id, Content_Type::$atp_legal_key, true )
+		);
+	}
+
+	/**
 	 * Mark a dataset download attachment as protected when editors attach it.
 	 *
 	 * @param int    $meta_id    Meta row ID.
@@ -888,6 +975,10 @@ class Rest_API {
 
 	/**
 	 * Extra grant gate: ATP datasets require acceptance on the Firebase user.
+	 *
+	 * The acceptance comes from User_Data::check_atp(): RTDB `atpLegal`, or
+	 * only `legal.atp` in the Firestore profile while `user-accounts/atp-read`
+	 * is on.
 	 *
 	 * @param true|WP_Error $allowed        Current grant decision.
 	 * @param int           $attachment_id  Attachment ID.

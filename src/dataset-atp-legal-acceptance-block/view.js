@@ -1,7 +1,7 @@
 /**
  * WordPress Dependencies
  */
-import { store, getContext, getElement } from '@wordpress/interactivity';
+import { store, getContext } from '@wordpress/interactivity';
 
 const { apiFetch } = window.wp;
 
@@ -60,12 +60,14 @@ const { actions } = store('prc-platform/dataset-download', {
 				path: `/prc-api/v3/datasets/accept-atp`,
 				method: 'POST',
 				headers,
+				data: { dataset_id: datasetId },
 			})
 				.then(() => {
 					actions.downloadDataset(datasetId, context);
 					actions.closeDialogs();
 				})
 				.catch(() => {
+					context.isError = true;
 					actions.closeDialogs();
 				});
 		},

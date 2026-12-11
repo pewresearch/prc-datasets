@@ -147,7 +147,7 @@ wp prc datasets missing-files [--dry-run]
 ## Notes
 
 - The `datasets` taxonomy slug is `dataset` (singular), so taxonomy archive URLs are `/dataset/{slug}/`, not `/datasets/{slug}/`. The `/datasets/` path is the CPT archive, handled by custom rewrite rules.
-- ATP acceptance state lives on the user's Firebase record, not in WordPress. The `check-atp` and `accept-atp` endpoints delegate entirely to `User_Data`.
+- ATP acceptance state lives on the user's Firebase record (RTDB `atpLegal`), not in WordPress. The `check-atp` and `accept-atp` endpoints delegate to `User_Data`. With `user-accounts/atp-write` on, `accept-atp` also copies a successful acceptance to the reader's Firestore profile through `Profiles\ATP_Terms`. While `user-accounts/atp-read` is off, the copy never changes the response. While it is on, `check-atp` and the download ATP gate read only `legal.atp` in Firestore, never RTDB `atpLegal`, and `accept-atp` returns the copy's error when the copy fails.
 - Download stats are cached per-dataset for 24 hours (`dataset_downloads_{id}` transient). The stats panel in the editor sidebar bypasses this cache by calling the endpoint directly.
 - The admin bar "Edit" link on taxonomy archive pages is replaced with a direct link to the related `dataset` post edit screen.
 - Build targets two separate entry points: `build:blocks` (three blocks via `@wordpress/scripts`) and `build:inspector-panel` (the sidebar plugin). Run both with `npm run build -w @prc/datasets`.
