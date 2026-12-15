@@ -142,7 +142,7 @@ wp prc datasets missing-files [--dry-run]
 | `prc-user-accounts`                                     | `PRC\Platform\User_Accounts\User_Data` — ATP acceptance checks and per-user download logging |
 | `@prc/components`                                       | `MediaDropZone` and `AudienceBuildPanel` in the editor sidebar                               |
 | `prc/primitives` term data store (`PRC\Primitives\TDS`) | `\PRC\Primitives\TDS\add_relationship()` links the `dataset` CPT and `datasets` taxonomy     |
-| ElasticPress / VIP Search                               | Dataset archive EP opt-in via `integrate_dataset_archive_with_elasticpress`                  |
+| ElasticPress (ElasticPress.io)                          | Dataset archive EP opt-in via `integrate_dataset_archive_with_elasticpress`                  |
 
 ## Notes
 
